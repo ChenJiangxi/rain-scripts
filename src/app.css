@@ -1,0 +1,114 @@
+/* =========================================================
+   rainscripts · design tokens (Concept A · FREQUENCIES)
+
+   调色盘：青磷黑 / 冷白 / 磷绿 LED / 绯红告警
+   字体系：LXGW WenKai TC + Noto Serif TC + Fraunces + JetBrains Mono
+   ========================================================= */
+
+:root {
+  /* 核心色 */
+  --bg:            #0C1012;           /* 青磷黑 */
+  --bg-deep:       #07090B;           /* 比 bg 再暗一点，用于 vignette 中心外 */
+  --fg:            #D7EFE3;           /* 冷白，带一丝绿 */
+  --fg-dim:        #8A9B93;
+  --fg-mute:       #566460;
+  --hair:          rgba(215, 239, 227, 0.10);
+  --hair-soft:     rgba(215, 239, 227, 0.04);
+
+  /* 功能色 */
+  --led:           #8FC8A6;           /* 磷绿 LED，主 signal */
+  --led-glow:      rgba(143, 200, 166, 0.55);
+  --led-trace:     rgba(143, 200, 166, 0.08);
+  --alarm:         #E86B5C;           /* 绯红，告警 / live / new */
+
+  /* 层次 */
+  --z-bg:     0;
+  --z-scene:  10;
+  --z-chrome: 20;
+  --z-modal:  40;
+
+  /* 字体栈 */
+  --f-han:      'LXGW WenKai TC', 'Noto Serif TC', 'Songti TC', 'PingFang TC', serif;
+  --f-han-serif:'Noto Serif TC', 'Songti TC', 'PingFang TC', serif;
+  --f-display:  'Fraunces', 'LXGW WenKai TC', serif;
+  --f-mono:     'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* 动效 */
+  --ease-out:   cubic-bezier(.18,.85,.25,1);
+  --ease-in:    cubic-bezier(.55,0,.84,.18);
+  --ease-in-out:cubic-bezier(.83,0,.17,1);
+
+  color-scheme: dark;
+  font-synthesis: none;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #app {
+  margin: 0; padding: 0;
+  height: 100%;
+  width: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--f-han);
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  cursor: default;
+  touch-action: manipulation;
+}
+
+/* SVG grain + 青磷光晕，给整个 stage 一点大气 */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  background:
+    radial-gradient(1200px 700px at 50% 80%, rgba(143, 200, 166, 0.06), transparent 70%),
+    radial-gradient(1400px 1000px at 50% 0%, rgba(15, 22, 26, 0.75), transparent 60%);
+  mix-blend-mode: screen;
+  opacity: .85;
+}
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 1000;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.84  0 0 0 0 0.94  0 0 0 0 0.89  0 0 0 0.06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size: 220px 220px;
+  mix-blend-mode: overlay;
+  opacity: .55;
+}
+
+/* selection */
+::selection {
+  background: var(--led-glow);
+  color: var(--bg);
+}
+
+/* base text helpers */
+.mono       { font-family: var(--f-mono); letter-spacing: .02em; }
+.han        { font-family: var(--f-han); }
+.han-serif  { font-family: var(--f-han-serif); }
+.display    { font-family: var(--f-display); }
+
+.tnum { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1; }
+
+.hair { color: var(--fg-mute); }
+.dim  { color: var(--fg-dim); }
+
+/* links */
+a { color: inherit; text-decoration: none; }
+
+/* reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

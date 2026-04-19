@@ -1,0 +1,42 @@
+import type { ScriptDef } from './registry';
+
+const wongkarwaiRain: ScriptDef = {
+  id: 'wongkarwai-rain',
+  title: '嗰晚落雨',
+  titleEn: 'THAT NIGHT, IT RAINED',
+  subtitle: '一段粤语内心独白',
+  author: 'after WKW · 1995',
+  year: 1995,
+  lang: '粤语 · 繁體',
+  langEn: 'CANTONESE',
+  sceneId: 'downpour-neon',
+  freq: '88.3',
+  voiceUrl: 'voice.m4a',
+  totalSec: 60,
+  status: 'ready',
+  lines: [
+    { t:  1.20, text: '嗰晚落雨。', charMs: 260 },
+    { t:  3.42, text: '我記得好清楚。', charMs: 240 },
+    { t:  6.13, text: '佢講完最後一句說話之後，', charMs: 200 },
+    { t:  9.87, text: '冇再望過我一眼。', charMs: 240 },
+    { t: 12.79, text: '有啲嘢，', charMs: 280 },
+    { t: 14.83, text: '你以為自己忘咗，', charMs: 220 },
+    { t: 17.67, text: '其實只係埋喺雨聲裏面。', charMs: 210 },
+    { t: 21.16, text: '嗰年夏天，', charMs: 260 },
+    { t: 23.44, text: '成個城市都喺度等一場雨。', charMs: 200 },
+    { t: 27.17, text: '我凈係喺度等佢。', charMs: 260 },
+    { t: 30.01, text: '後來我先至明白，', charMs: 230 },
+    { t: 32.82, text: '有啲人行過你身邊，', charMs: 220 },
+    { t: 35.89, text: '唔係為咗陪你，', charMs: 230 },
+    { t: 38.52, text: '係為咗提醒你，', charMs: 230 },
+    { t: 41.23, text: '乜嘢叫做路過。', charMs: 240 },
+    { t: 43.87, text: '雨停嘅時候，', charMs: 260 },
+    { t: 46.29, text: '我知道，', charMs: 280 },
+    { t: 48.32, text: '佢唔會返嚟嘞。', charMs: 240 },
+    { t: 50.89, text: '但係呢場雨，', charMs: 260 },
+    { t: 53.29, text: '喺我心入面，', charMs: 250 },
+    { t: 55.72, text: '落咗好多年。', charMs: 320 },
+  ],
+};
+
+export default wongkarwaiRain;
