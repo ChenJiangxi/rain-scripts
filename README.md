@@ -1,143 +1,59 @@
-# rainscripts
+<div align="center">
 
-一个「雨夜 · 念白」的合集站。每个剧本是一段内心独白，配一种雨景 shader，
-字隨語音一個一個、繁體竖排、從右到左，慢慢打在落雨的窗上，像是手指在起霧
-玻璃上寫字。
+<img src="docs/media/window.jpg" alt="雨夜念白播放界面：繁體豎排字幕逐字落在霓虹落雨的玻璃窗上" width="100%">
 
-## 技术栈
+# 雨夜 · 念白（Rain Scripts）
 
-- **Vite 5 + Svelte 5 (runes) + TypeScript**
-- **WebGL2** 单 pass composite shader（BigWings Heartfelt 衍生）
-- Canvas 2D 做繁體竖排文字遮罩，喂给 shader 的 `uTextMask`
-- 双音轨：`rain.mp3` 底床 + `voice.mp3` 念白，字幕绑定 `voice.currentTime`
-- Hash 路由 · Svelte transitions · CSS view-style 转场
+**一台只在雨夜收听的调频收音机。**<br>
+扫过波段，在静电嘶嘶声里锁定一条频率；推窗进去，粤语念白随雨声响起，繁體竖排文字从右到左落在起雾的玻璃上。
 
-## 设计方向：頻率 / FREQUENCIES
+[本地运行](#本地运行) &nbsp;·&nbsp; [扩展剧本与配音指南](docs/AUTHORING.md)
 
-把"多个剧本"重新编排为**一台调频收音机的夜间波段**。每条 script 落在一个
-频率（FM 88.3 是《嗰晚落雨》），光标扫过 dial 时——静电嘶嘶——锁定一条就
-听到那条雨景的底床淡入，入场是"推窗进去"的雾气坍缩动画。
+<sub>A late-night FM radio collection of rain monologues: WebGL2 rain-glass shader, WebAudio radio static, and right-to-left vertical Traditional Chinese typography.</sub>
 
-- 色板：青磷黑 `#0C1012` / 冷白 `#D7EFE3` / 磷綠 LED `#8FC8A6` / 绯红告警 `#E86B5C`
-- 字体：LXGW WenKai TC · Noto Serif TC · Fraunces · JetBrains Mono
-- 音：WebAudio 合成的 bandpass 静电噪声，跟随鼠标距离 station 起伏
+</div>
 
-## 运行
+---
+
+## 体验切片
+
+<table>
+<tr>
+<td width="50%"><img src="docs/media/dial.jpg" alt="频率盘首页：锁定 FM 88.3 嗰晚落雨"><br><b>夜間調頻波段（FM 87.5 – 108.0）</b><br>移动光标在波段间扫频，WebAudio 实时合成带通静电噪声；靠近电台时雨声淡入并锁定剧目。</td>
+<td width="50%"><img src="docs/media/window.jpg" alt="落雨玻璃与繁體竖排文字"><br><b>落雨玻璃 · 繁體豎排</b><br>WebGL2 雨滴折射着色器叠加 Canvas 2D 竖排字模，字幕绑定音频时间轴逐字浮现。</td>
+</tr>
+</table>
+
+## 收录波段与雨景
+
+| 频率 | 剧目 | 语言 | 对应雨景 | 状态 |
+| --- | --- | --- | --- | --- |
+| FM 88.3 | **嗰晚落雨** (*That Night, It Rained*) | 粤语 · 繁體 | 霓虹暴雨 (`downpour-neon`) | 可播 |
+| FM 91.5 | 夏夜驟雨 (*Sudden Summer*) | 普通话 | 夜車雨幕 (`highway-wipers`) | 预留波段 |
+| FM 94.7 | 雨の驛 (*Rainy Station*) | 日本語 | 近景簷雨 (`bay-window`) | 预留波段 |
+| FM 100.1 | 簷前三寸 (*Three Inches of Eaves*) | 閩南語 | 灰調細雨 (`drizzle-mono`) | 预留波段 |
+| FM 104.6 | 東京三點 (*Tokyo 3AM*) | 中英混声 | 近景簷雨 (`bay-window`) | 预留波段 |
+
+内置 4 套可热切换的雨景参数预设（霓虹暴雨 / 灰調細雨 / 近景簷雨 / 夜車雨幕），通过 `applyPreset()` 直接驱动着色器参数，无需重编 shader。
+
+## 技术构成
+
+- **前端**：Vite 5 + Svelte 5 (runes) + TypeScript
+- **画面**：WebGL2 单 pass composite shader（源自 BigWings *Heartfelt*）+ Canvas 2D 繁體竖排文字遮罩（`uTextMask`）
+- **声音**：双音轨（`rain.mp3` 雨声底床 + `voice.m4a` 念白，无音频时自动回退至剧本时序）+ WebAudio 调频静电噪声
+
+## 本地运行
 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm run build
+npm run build    # 构建产物在 dist/
 ```
 
-## 目录
+进入界面后移动鼠标或使用方向键调频，锁定 **FM 88.3《嗰晚落雨》** 后点击或按 `Enter` 入厅，按 `Esc` 返回波段盘。建议佩戴耳机。
 
-```
-src/
-├── app.css                          # design tokens · 全局 grain
-├── main.ts / App.svelte             # 入口 + route switch
-├── lib/
-│   ├── router.svelte.ts             # #/  /  #/play/<id>
-│   ├── engine/
-│   │   ├── renderer.ts              # WebGL2 · applyPreset(p) 切雨景
-│   │   ├── verticalText.ts          # 繁體竖排打字遮罩
-│   │   ├── audio.ts                 # MonologueAudio + AmbientRain
-│   │   └── shaders/
-│   ├── scenes/registry.ts           # 4 个雨景：neon / mono / bay / highway
-│   └── scripts/
-│       ├── registry.ts              # ScriptDef schema + SCRIPTS[]
-│       └── wongkarwai-rain.ts       # 《嗰晚落雨》
-├── routes/
-│   ├── Catalog.svelte               # 頻率盘首页
-│   └── Scene.svelte                 # 播放页
-└── components/
-    ├── StaticNoise.svelte           # WebAudio 静电
-    ├── WaterProgress.svelte         # 右下角水位进度
-    ├── HoverExit.svelte             # 右上角 × 
-    └── CondensationTitle.svelte     # 左下角起雾 title
-```
+新增剧本、新增雨景预设与粤语配音对齐脚本说明见 [`docs/AUTHORING.md`](docs/AUTHORING.md)。
 
-## 加一条新 script
+---
 
-```ts
-// src/lib/scripts/my-script.ts
-import type { ScriptDef } from './registry';
-export default {
-  id: 'my-script',
-  title: '...',
-  titleEn: '...',
-  author: '...',
-  lang: '粤语',
-  langEn: 'CANTONESE',
-  sceneId: 'drizzle-mono',        // 对应 scenes/registry.ts
-  freq: '96.5',                    // 在 dial 上的 MHz 位置
-  voiceUrl: 'my-voice.mp3',
-  totalSec: 120,
-  status: 'ready',
-  lines: [
-    { t: 1.2, text: '第一句。', charMs: 240 },
-    // ...
-  ],
-} satisfies ScriptDef;
-```
-
-然后在 `src/lib/scripts/registry.ts` 里 import 并塞进 `SCRIPTS`。
-
-## 加一个新雨景
-
-编辑 `src/lib/scenes/registry.ts`，新增一条 `SceneDef`，调好 `rainParams`：
-
-```ts
-{
-  id: 'my-scene',
-  name: '...',
-  nameEn: 'MY SCENE',
-  bgImage: 'picture/xxx.jpg',
-  tint: '#...',
-  rainParams: { rain, fog, fogBright, refract, dropSize, dropDensity, speed },
-}
-```
-
-Renderer 通过 `applyPreset()` 热切参数，不重编 shader。
-
-## 接入粤语念白
-
-音频放到 `public/voice.m4a`（或 `.mp3`，修改 `voiceUrl` 即可），程序按
-`currentTime` 驱动字幕；无音频就 fallback 到按剧本时序打字 + 只放 rain。
-
-### 一键占位声：macOS `say`
-
-```bash
-npm run gen:voice
-# 或 node scripts/gen-voice.mjs <script-file> <voice> <rate>
-```
-
-这会：
-
-1. 用 macOS 自带的粤语女声 `Sinji`（zh_HK）逐句 TTS
-2. `afinfo` 量真实时长 → 自动改写剧本里每句的 `t`
-3. `afconvert` 转出 `public/voice.m4a`
-4. 更新 `voiceUrl` 与 `totalSec`
-
-机器味明显、还是女声，只是让项目能即刻有声。
-
-### 要真·粤语男声（梁朝伟那种质感）
-
-推荐本地跑：
-
-- **GPT-SoVITS** — 开源 · zero-shot 克隆 · 粤语支持不错
-  https://github.com/RVC-Boss/GPT-SoVITS
-- **F5-TTS** — 新 · 训练成本低 · 粤语社区 finetune 可用
-- **ElevenLabs Instant Voice Clone** — 云 · 30 秒样本 · 粤语自然度中等、韵律好
-
-生成后直接覆盖 `public/voice.m4a`（或换成 `.mp3` 并改 `voiceUrl`），
-剧本的 `t` 若与新语音时长不同，再跑一次 `npm run gen:voice` 对齐，
-或手动细调。
-
-**版权**：梁朝伟本人声音未授权做公开分发不合适。私用/demo 无妨，
-公开发布请标注"AI generated"或换成自录。
-
-## 版权
-
-雨滴 shader 源自 BigWings 的 Heartfelt（CC BY-NC-SA 3.0），出处注释
-保留在 `src/lib/engine/shaders/composite.frag.glsl`。
+<sub>雨滴 shader 改编自 Martijn Steinrucken (BigWings) 的 Heartfelt（CC BY-NC-SA 3.0），出处注释保留于 <code>src/lib/engine/shaders/composite.frag.glsl</code>。</sub>
